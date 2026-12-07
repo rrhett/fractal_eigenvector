@@ -1,0 +1,141 @@
+name: Verify Lean 4, Asymptotics, and Paper
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lean-build:
+    name: Build Lean 4 (zero sorrys)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache and build FractalEigenvector
+        working-directory: lean
+        run: |
+          set -o pipefail
+          lake exe cache get
+          lake build 2>&1 | tee build.log
+          if grep -q "declaration uses 'sorry'" build.log; then
+            echo "Found sorry in Lean build output!"
+            exit 1
+          fi
+
+  check-asymptotics:
+    name: Run Asymptotic Sanity Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run check_asymptotics.py
+        run: python3 scripts/check_asymptotics.py
+
+  build-pdf:
+    name: Build LaTeX Papers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile vietes_formula_addendum.tex
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper
+          root_file: vietes_formula_addendum.tex
+
+      - name: Compile vietes_formula.tex
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper
+          root_file: vietes_formula.tex
+
+      - name: Upload compiled PDF artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdfs
+          path: |
+            paper/vietes_formula_addendum.pdf
+            paper/vietes_formula.pdf
+          if-no-files-found: error
+
+  release-latest:
+    name: Update Rolling Latest PDF Release
+    needs: [lean-build, check-asymptotics, build-pdf]
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download compiled PDF artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: paper-pdfs
+          path: dist
+
+      - name: Update rolling latest tag and release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+
+          NOTES="Automated rolling PDF builds from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest \
+              dist/vietes_formula_addendum.pdf \
+              dist/vietes_formula.pdf \
+              --clobber
+            gh release edit latest \
+              --title "Latest Paper Builds (Rolling)" \
+              --notes "$NOTES"
+          else
+            gh release create latest \
+              dist/vietes_formula_addendum.pdf \
+              dist/vietes_formula.pdf \
+              --prerelease \
+              --title "Latest Paper Builds (Rolling)" \
+              --notes "$NOTES"
+          fi
+
+  release-versioned:
+    name: Publish Versioned PDF Release
+    needs: [lean-build, check-asymptotics, build-pdf]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download compiled PDF artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: paper-pdfs
+          path: dist
+
+      - name: Create or update versioned release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" \
+              dist/vietes_formula_addendum.pdf \
+              dist/vietes_formula.pdf \
+              --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              dist/vietes_formula_addendum.pdf \
+              dist/vietes_formula.pdf \
+              --latest \
+              --generate-notes \
+              --title "$GITHUB_REF_NAME"
+          fi
