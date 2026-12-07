@@ -1,4 +1,13 @@
-\documentclass[acmsmall,screen]{MapleTrans}
+\newif\ifmapletrans
+\mapletransfalse % flip to \mapletranstrue for Maple Transactions submission
+
+\ifmapletrans
+  \documentclass[acmsmall,screen]{MapleTrans}
+\else
+  \documentclass[11pt]{article}
+  \usepackage[margin=1in]{geometry}
+  \usepackage{amsmath,amsthm,booktabs,hyperref}
+\fi
 
 \usepackage[backref=true,style=numeric,maxbibnames=99]{biblatex}
 \usepackage{url}
@@ -7,19 +16,10 @@
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\begin{document}
-\title{Addendum and Lean 4 Formalization: Quantitative Convergence of Viète's Product in ``A Fractal Eigenvector''}
-\author{Rhett Robinson}
-\email{rrhett@gmail.com}
-\affiliation{%
-  \institution{Independent researcher}
-  \city{Kirkland}
-  \country{USA}}
-
-\begin{abstract}
-  \textbf{Abstract.}
+\newcommand{\abstracttext}{%
   This note serves as an addendum and corrigendum to \cite{robinson_viete},
   which linked the leading eigenvector entry $x_{n+1,1}(\rho_{n+1})$ of the
   Mandelbrot matrices in \cite{thepaper} to Viète's infinite product for $2/\pi$.
@@ -38,24 +38,48 @@
   $x_{n+1,1}(\rho_{n+1}) = \frac{2^{n+1}}{\pi}\bigl(1 + \widetilde{O}(4^{-n})\bigr)$
   from equation~(15) of \cite{thepaper}.
   All definitions and theorems in both \cite{robinson_viete} and this note have
-  been machine-checked in Lean~4 with Mathlib (zero \texttt{sorry}s).
-\end{abstract}
+  been machine-checked in Lean~4 with Mathlib (zero \texttt{sorry}s).%
+}
+
+\begin{document}
+\title{Addendum and Lean 4 Formalization: Quantitative Convergence of Viète's Product in ``A Fractal Eigenvector''}
+
+\ifmapletrans
+  \author{Rhett Robinson}
+  \email{rrhett@gmail.com}
+  \affiliation{%
+    \institution{Independent researcher}
+    \city{Kirkland}
+    \country{USA}}
+
+  \begin{abstract}
+    \textbf{Abstract.} \abstracttext
+  \end{abstract}
 
 \begin{CCSXML}
-  <ccs2012>
-  <concept>
-  <concept_id>10002950.10003714</concept_id>
-  <concept_desc>Mathematics of computing~Mathematical analysis</concept_desc>
-  <concept_significance>500</concept_significance>
-  </concept>
-  </ccs2012>
+<ccs2012>
+<concept>
+<concept_id>10002950.10003714</concept_id>
+<concept_desc>Mathematics of computing~Mathematical analysis</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+</ccs2012>
 \end{CCSXML}
 
-\ccsdesc[500]{Mathematics of computing~Mathematical analysis}
+  \ccsdesc[500]{Mathematics of computing~Mathematical analysis}
 
-\keywords{Mandelbrot matrices, Viète's formula, asymptotic behavior, Lean 4 formalization}
+  \keywords{Mandelbrot matrices, Viète's formula, asymptotic behavior, Lean 4 formalization}
 
-\maketitle
+  \maketitle
+\else
+  \author{Rhett Robinson\thanks{Independent researcher, Kirkland, WA, USA. Email: \texttt{rrhett@gmail.com}}}
+  \date{}
+  \maketitle
+
+  \begin{abstract}
+    \abstracttext
+  \end{abstract}
+\fi
 
 \section{Introduction and Corrigendum}
 
