@@ -9,6 +9,7 @@ Formal Lean 4 (+ Mathlib) verification and quantitative asymptotic addendum for 
   Published version of record: https://mapletransactions.org/index.php/maple/article/view/14367  
   (Source archived in [`paper/vietes_formula.tex`](paper/vietes_formula.tex) per *Maple Transactions* publication credit guidelines.)
 - **Follow-Up Addendum & Corrigendum:**  
+  [`Working preprint`](https://github.com/rrhett/fractal_eigenvector/releases/download/latest/vietes_formula_addendum.pdf)
   [`paper/vietes_formula_addendum.tex`](paper/vietes_formula_addendum.tex) — records a minor typo in the initial term of Viète's sequence in the 2021 paper ($v_1 = 1 \to \sqrt{2}$), supplies self-contained proofs of $\lim_{n\to\infty}\rho_n = 2$ and $\lim_{n\to\infty} B_n = 2/\pi$, and establishes an explicit quantitative proof of the $\widetilde{O}(4^{-n})$ asymptotic from equation (15) of Calkin et al.
 - **Foundational Paper:**  
   Neil J. Calkin, Eunice Y. S. Chan, Robert M. Corless, David J. Jeffrey, and Piers W. Lawrence, *A Fractal Eigenvector*, *American Mathematical Monthly*.
